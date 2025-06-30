@@ -6,22 +6,22 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 let dbServer;
 
 export const connect = async () => {
-  dbServer = await MongoMemoryServer.create();
-  const uri = dbServer.getUri();
-  await mongoose.connect(uri);
+	dbServer = await MongoMemoryServer.create();
+	const uri = dbServer.getUri();
+	await mongoose.connect(uri);
 };
 
 export const closeDatabase = async () => {
-  await mongoose.connection.dropDatabase();
-  await mongoose.connection.close(true);
-  await dbServer.stop({ force: true, doCleanup: true });
+	await mongoose.connection.dropDatabase();
+	await mongoose.connection.close(true);
+	await dbServer.stop({ force: true, doCleanup: true });
 };
 
 
 before(async () => {
-  await connect();
+	await connect();
 });
 
 after(async () => {
-  await closeDatabase();
+	await closeDatabase();
 });
