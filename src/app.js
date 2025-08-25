@@ -18,7 +18,7 @@ app.use(morgan("combined"));
 
 const PORT = process.env.PORT;
 
-app.use("/api/users", userRoutes);
+app.use("/api/user", userRoutes);
 
 connectDatabase().then(() => {
 	app.listen(PORT, ()=> {

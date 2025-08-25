@@ -1,7 +1,7 @@
 import * as userService from '../services/user-service.js';
 
 // Create a new user
-export const signupUser = async (req, res) => {
+export const registerUser = async (req, res) => {
 	console.log("signup");
 	const { name, email, age } = req.body;
 
@@ -10,6 +10,18 @@ export const signupUser = async (req, res) => {
 		res.send(user);
 	} catch (error) {
 		console.error("Error in signup controller", error);
+		res.status(500).json({ message: "Internal server error" });
+	}
+};
+
+// User login
+export const loginUser = async (req, res) => {
+	const { username, password } = req.body;
+	try {
+		const user = await userService.loginUser({ username, password });
+		res.send({ user });
+	} catch (error) {
+		console.error("Error in login controller", error);
 		res.status(500).json({ message: "Internal server error" });
 	}
 };

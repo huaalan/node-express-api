@@ -11,9 +11,10 @@ npm start
 The server will start on port 3000 by default.
 API Endpoints
 This project provides the following API endpoints:
-- POST /users: Create a new user
-- GET /users/:id: Get a user by ID
-- GET /users: Get all users
+- POST /user/register: Create a new user
+- PUT /user/:id
+- GET /user/:id: Get a user by ID
+- GET /user: Get all users
 
 Testing
 This projected uses chai and sinon for testing. It also uses MongoDB Memory Server to create a temporary database for testing purposes.

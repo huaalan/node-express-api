@@ -8,6 +8,20 @@ const { expect } = chai;
 
 describe("UserService", function () {
 
+	const validUser1 = {
+		name: "John Doe",
+		email: "john.doe@example.com",
+		username: "john_doe",
+		password: "password123"
+	};
+
+	const validUser2 = {
+		name: "Jane Doe",
+		email: "jane.doe@example.com",
+		username: "jane_doe",
+		password: "password456"
+	};
+
 	beforeEach((done) => {
 		User.deleteMany().then(() => done());    
 	});
@@ -18,7 +32,7 @@ describe("UserService", function () {
 	
 	describe("createUser", function () {
 		it("should create a new user and return it", async function () {
-			const body = { name: "John Doe", email: "john.doe@example.com" };
+			const body = validUser1;
 			const result = await userService.createUser(body);
 			expect(result).to.have.property('id');
 			expect(result.name).to.equal("John Doe");
@@ -35,7 +49,7 @@ describe("UserService", function () {
 		}); 
 
 		it("should throw an error if user creation fails", async function () {
-			const body = { name: "John Doe", email: "john.doe@example.com" };
+			const body = validUser1;
 			sinon.stub(User, 'create').resolves(null);
 			try {
 				await userService.createUser(body);
@@ -47,7 +61,7 @@ describe("UserService", function () {
 
 	describe("getUserById", function () {
 		it("should return a user by ID", async function () {
-			const body = { name: "John Doe", email: "john.doe@example.com" };
+			const body = validUser1;
 			const user = await User.create(body);
 			const userId = user.id;
 			const result = await userService.getUserById(userId);
@@ -66,11 +80,41 @@ describe("UserService", function () {
 		});
 	});
 
+	describe("userLogin", function () {
+		it("should return a user if credentials are valid", async function () {
+			const body = validUser1;
+			await User.create(body);
+			const result = await userService.userLogin(body.username, body.password);
+			expect(result).to.have.property('id');
+			expect(result.username).to.equal("john_doe");
+		});
+
+		it("should throw an error if user is not found", async function () {
+			const username = "non_existent_user";
+			const password = "password123";
+			try {
+				await userService.userLogin(username, password);
+			} catch (error) {
+				expect(error.message).to.equal('User not found');
+			}
+		});	
+
+		it("should throw an error if password is invalid", async function () {
+			const body = validUser1;
+			const user = await User.create(body);
+			try {
+				await userService.userLogin(user.username, "wrong_password");
+			} catch (error) {
+				expect(error.message).to.equal('Invalid password');
+			}
+		});
+	});
+
 	describe("getUsers", function () {
 		it("should return all users", async function () {
-			const body = { name: "John Doe", email: "john.doe@example.com" };
+			const body = validUser1;
 			await User.create(body);
-			const body2 = { name: "Jane Doe", email: "jane.doe@example.com" };
+			const body2 = validUser2;
 			await User.create(body2);
 			const result = await userService.getUsers();
 			expect(Array.isArray(result)).to.be.true;
@@ -88,7 +132,7 @@ describe("UserService", function () {
 
 	describe("updateUser", function () {
 		it("should update a user by ID", async function () {
-			const body = { name: "John Doe", email: "john.doe@example.com" };
+			const body = validUser1;
 			const user = await User.create(body);
 			const userId = user.id;
 			const updatedData = { name: "Jane Doe", email: "john.doe@example.com"};
@@ -99,7 +143,7 @@ describe("UserService", function () {
 		});
 
 		it("should throw an error if missing required fields", async function () {
-			const body = { name: "John Doe", email: "john.doe@example.com" };
+			const body = validUser1;
 			const user = await User.create(body);
 			const userId = user.id;
 			const updatedData = {name: "Jane Doe"};
@@ -122,7 +166,7 @@ describe("UserService", function () {
 
 	describe("deleteUser", function () {
 		it("should delete a user by ID", async function () {
-			const body = { name: "John Doe", email: "john.doe@example.com" };
+			const body = validUser1;
 			const user = await User.create(body);
 			const userId = user.id;
 			await userService.deleteUser(userId);

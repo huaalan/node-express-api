@@ -15,6 +15,15 @@ async function getUserById(id) {
 	return user;
 }
 
+// User login
+async function userLogin(username, password) {
+	const user = await User.findOne({ username }).select('+password');
+	if (!user) throw new Error('User not found');
+	const isMatch = await user.comparePassword(password);
+	if (!isMatch) throw new Error('Invalid password');
+	return user;
+}
+
 // Get all users
 async function getUsers() {
 	const users = await User.find();
@@ -37,4 +46,4 @@ async function deleteUser(id) {
 	return user;
 }
 
-export { createUser, getUserById, getUsers, updateUser, deleteUser };
+export { createUser, userLogin, getUserById, getUsers, updateUser, deleteUser };
