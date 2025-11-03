@@ -2,7 +2,7 @@ import { User } from '../database/user-model.js'; // Import the User model
 
 // Create a new user
 async function createUser(body) {
-	if (!body.name || !body.email) throw new Error('Missing required fields');
+	if (!body.username || !body.password || !body.email) throw new Error('Missing required fields');
 	const user = await User.create(body);
 	if (!user) throw new Error('Failed to create user');
 	return user;
@@ -16,7 +16,7 @@ async function getUserById(id) {
 }
 
 // User login
-async function userLogin(username, password) {
+async function loginUser(username, password) {
 	const user = await User.findOne({ username }).select('+password');
 	if (!user) throw new Error('User not found');
 	const isMatch = await user.comparePassword(password);
@@ -46,4 +46,4 @@ async function deleteUser(id) {
 	return user;
 }
 
-export { createUser, userLogin, getUserById, getUsers, updateUser, deleteUser };
+export { createUser, loginUser, getUserById, getUsers, updateUser, deleteUser };

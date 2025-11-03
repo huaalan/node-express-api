@@ -1,13 +1,23 @@
-import * as userService from '../services/user-service.js';
+import * as userService from "../services/user-service.js";
+import { generateToken } from "../middleware/jwt.middleware.js";
 
 // Create a new user
 export const registerUser = async (req, res) => {
 	console.log("signup");
-	const { name, email, age } = req.body;
+	const { firstname, lastname, birthdate, gender, email, username, password } = req.body;
 
 	try {
-		const user = await userService.createUser({ name, email, age });
-		res.send(user);
+		const user = await userService.createUser({
+			firstname,
+			lastname,
+			birthdate,
+			gender,
+			email,
+			username,
+			password,
+		});
+		const token = generateToken(user);
+		res.send({ user, token });
 	} catch (error) {
 		console.error("Error in signup controller", error);
 		res.status(500).json({ message: "Internal server error" });
@@ -17,9 +27,12 @@ export const registerUser = async (req, res) => {
 // User login
 export const loginUser = async (req, res) => {
 	const { username, password } = req.body;
+	if (!username || !password) return res.status(401).send({ message: 'Username and password are required' });
 	try {
-		const user = await userService.loginUser({ username, password });
-		res.send({ user });
+		const user = await userService.loginUser(username, password);
+		const token = generateToken(user);
+		console.log("Generated token:", token);
+		res.send({ user, token });
 	} catch (error) {
 		console.error("Error in login controller", error);
 		res.status(500).json({ message: "Internal server error" });
@@ -37,6 +50,19 @@ export const getUsers = async (_, res) => {
 	}
 };
 
+// Get a user by ID
+export const getUserById = async (req, res) => {
+	const { id } = req.params;
+
+	try {
+		const user = await userService.getUserById(id);
+		res.send(user);
+	} catch (error) {
+		console.error("Error in getUserById controller", error);
+		res.status(500).json({ message: "Internal server error" });
+	}	
+};
+
 // Update a user
 export const updateUserById = async (req, res) => {
 	const { id } = req.params;
@@ -44,7 +70,8 @@ export const updateUserById = async (req, res) => {
 
 	try {
 		const user = await userService.updateUser(id, { name, email, age });
-		res.send(user);
+		const token = generateToken(user);
+		res.send({ user, token});
 	} catch (error) {
 		console.error("Error in updateUserById controller", error);
 		res.status(500).json({ message: "Internal server error" });

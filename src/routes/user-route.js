@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { deleteUserById, getUsers, loginUser, registerUser, updateUserById } from '../controllers/user-controller.js';
+import { verifyToken, checkRole } from '../middleware/jwt.middleware.js';
+import { deleteUserById, getUserById, getUsers, loginUser, registerUser, updateUserById } from '../controllers/user-controller.js';
 
 // Defining Routes for User Operations
 const router = Router();
@@ -13,12 +14,15 @@ router.post('/register', registerUser);
 router.post('/login', loginUser);
 
 // GET /api/user/list - Get all users
-router.get('/list', getUsers);
+router.get('/list', verifyToken, getUsers);
+
+// Get /api/user/:id - Get a user by ID
+router.get('/:id', verifyToken, getUserById);
 
 // PUT /api/user/:id - Update a user by ID
-router.put('/:id', updateUserById);
+router.put('/:id', verifyToken, updateUserById);
 
 // DELETE /api/user/:id - Delete a user by ID
-router.delete('/:id', deleteUserById);
+router.delete('/:id', verifyToken, deleteUserById);
 
 export default router; // Exporting Routes Module
