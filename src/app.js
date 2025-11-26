@@ -17,6 +17,8 @@ app.use(express.json());
 app.use(helmet());
 app.use(cors());
 app.use(morgan("combined"));
+app.disable('x-powered-by')
+
 
 // Rate Limiting Middleware
 const limiter = rateLimit({
@@ -51,6 +53,7 @@ const PORT = parseInt(process.env.PORT);
 // message: 'Hello from a private endpoint! You need to be authenticated and have a scope of read:messages to see this.'
 // 	});
 // });
+
 
 // Defining Base Path for User Routes
 

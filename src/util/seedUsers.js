@@ -1,5 +1,7 @@
 import { User } from "../database/user-model.js";
-const { CLIENT_DEFAULT_PASSWORD } = process.env;
+import dotenv from "dotenv";
+dotenv.config();
+
 
 const defaultAdmin = {
 	email: "admin@local.com",
@@ -11,9 +13,10 @@ const createDefaultUsers = async () => {
 	try {
 		const existingAdmin = await User.findOne({ role: 'admin' });
 		if (!existingAdmin) {
+			const password = process.env.CLIENT_ADMIN_PASSWORD || 'Admin@123';
 			const adminUser = new User({
 				...defaultAdmin,
-				password: CLIENT_DEFAULT_PASSWORD || 'Admin@123'
+				password: password
 			});
 			await adminUser.save();
 			console.log('Default admin user created');

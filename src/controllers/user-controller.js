@@ -1,11 +1,14 @@
 import * as userService from "../services/user-service.js";
 import { generateToken } from "../middleware/jwt.middleware.js";
+import { validationResult } from "express-validator";
 
 // Create a new user
 export const registerUser = async (req, res) => {
-	console.log("signup");
+	const errors = validationResult(req);
+	if (!errors.isEmpty()) {
+		return res.status(400).json({ errors: errors.array() });
+	}
 	const { firstName, lastName, birthdate, gender, email, username, password, role } = req.body;
-
 	try {
 		const user = await userService.createUser({
 			firstName,
@@ -27,6 +30,10 @@ export const registerUser = async (req, res) => {
 
 // User login
 export const loginUser = async (req, res) => {
+	const errors = validationResult(req);
+	if (!errors.isEmpty()) {
+		return res.status(400).json({ errors: errors.array() });
+	}
 	const { username, password } = req.body;
 	if (!username || !password) return res.status(401).send({ message: 'Username and password are required' });
 	try {

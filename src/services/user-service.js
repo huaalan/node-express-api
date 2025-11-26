@@ -2,7 +2,7 @@ import { User } from '../database/user-model.js'; // Import the User model
 
 // Create a new user
 async function createUser(body) {
-	if (!body.userame || !body.password || !body.email) throw new Error('Missing required fields');
+	if (!body.username || !body.password || !body.email) throw new Error('Missing required fields');
 	const user = await User.create(body);
 	if (!user) throw new Error('Failed to create user');
 	return user;
