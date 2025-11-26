@@ -4,17 +4,18 @@ import { generateToken } from "../middleware/jwt.middleware.js";
 // Create a new user
 export const registerUser = async (req, res) => {
 	console.log("signup");
-	const { firstname, lastname, birthdate, gender, email, username, password } = req.body;
+	const { firstName, lastName, birthdate, gender, email, username, password, role } = req.body;
 
 	try {
 		const user = await userService.createUser({
-			firstname,
-			lastname,
+			firstName,
+			lastName,
 			birthdate,
 			gender,
 			email,
 			username,
 			password,
+			role,
 		});
 		const token = generateToken(user);
 		res.send({ user, token });
@@ -31,7 +32,6 @@ export const loginUser = async (req, res) => {
 	try {
 		const user = await userService.loginUser(username, password);
 		const token = generateToken(user);
-		console.log("Generated token:", token);
 		res.send({ user, token });
 	} catch (error) {
 		console.error("Error in login controller", error);

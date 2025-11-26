@@ -6,7 +6,10 @@ import helmet from "helmet"; // Xss Protection
 import morgan from "morgan"; // Logging Middleware
 import { connectDatabase } from "./database/db.js";
 import userRoutes from "./routes/user-route.js";
+import userRoleRoutes from "./routes/user-role-route.js";
 import { rateLimit } from "express-rate-limit";
+import { createDefaultUsers } from "./util/seedUsers.js";
+import { createDefaultRoles } from "./util/seedRoles.js";
 
 const app = express(); // Initializing Express App
 
@@ -53,7 +56,18 @@ const PORT = parseInt(process.env.PORT);
 
 app.use("/api/user", userRoutes);
 
+app.use("/api/user-role", userRoleRoutes);
+
+const setupDefaultData = async () => {
+	// Seed default roles
+	await createDefaultRoles();
+
+	// Seed default users
+	await createDefaultUsers();
+}
+
 connectDatabase().then(() => {
+	setupDefaultData();
 	app.listen(PORT, ()=> {
 		console.log("App Listening on port "+PORT);
 	});

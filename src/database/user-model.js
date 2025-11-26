@@ -4,15 +4,17 @@ import bcrypt from 'bcrypt';
 const Schema = mongoose.Schema;
 
 const userSchema = new Schema({
-	firstname: { type: String, required: false },
-	lastname: { type: String, required: false },
+	firstName: { type: String, required: false },
+	lastName: { type: String, required: false },
 	birthdate: { type: Date, required: false },
 	gender: { type: String, required: false, enum: ['male', 'female', 'other'] },
 	email: { type: String, required: true, unique: true },
 	username: { type: String, required: true, minlength: 4, unique: true },
-	password: { type: String, required: true, select: false},
+	password: { type: String, required: true, select: false },
+	role: { type: String, ref: 'UserRole', required: true, default: 'user' }
 },
 {
+	autoCreate: true,
 	timestamps: true
 });
 
