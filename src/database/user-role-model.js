@@ -4,6 +4,7 @@ const Schema = mongoose.Schema;
 
 const userRoleSchema = new Schema({
 	roleName: { type: String, required: true, unique: true },
+	description: { type: String, required: false },
 },
 {
 	autoCreate: true,

@@ -3,8 +3,17 @@ import { User } from '../database/user-model.js'; // Import the User model
 // Create a new user
 async function createUser(body) {
 	if (!body.username || !body.password || !body.email) throw new Error('Missing required fields');
-	const user = await User.create(body);
-	if (!user) throw new Error('Failed to create user');
+	
+	let user;
+	try {
+		user = await User.create(body);
+	} catch (error) {
+		if (error.code === 11000) { // Duplicate key error code
+			throw new Error('Failed to create user. Username or email already exists.');
+		}
+		throw new Error('Failed to create user');
+	}
+
 	return user;
 }
 
@@ -33,7 +42,14 @@ async function getUsers() {
 
 // Update a user by ID
 async function updateUser(id, body) {
-	if (!body.name || !body.email) throw new Error('Missing required fields');
+	if (body.hasOwnProperty('username')) {
+		if (typeof body.username === 'string' && body.username.trim() === '')
+			throw new Error('Required field cannot be empty');
+	}
+	if (body.hasOwnProperty('email')) {
+		if (typeof body.email === 'string' && body.email.trim() === '')
+			throw new Error('Required field cannot be empty');
+	}
 	const user = await User.findByIdAndUpdate(id, body, { new: true });
 	if (!user) throw new Error(`User with id ${id} not found`);
 	return user;

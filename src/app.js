@@ -32,29 +32,6 @@ app.use(limiter);
 
 const PORT = parseInt(process.env.PORT);
 
-// // This route doesn't need authentication
-// app.get('/api/public', function(req, res) {
-// 	res.json({
-// message: 'Hello from a public endpoint! You don\'t need to be authenticated to see this.'
-// 	});
-// });
-
-// // This route needs authentication
-// app.get('/api/private', checkJwt, function(req, res) {
-// 	res.json({
-// message: 'Hello from a private endpoint! You need to be authenticated to see this.'
-// 	});
-// });
-
-// const checkScopes = requiredScopes('read:messages');
-
-// app.get('/api/private-scoped', checkJwt, checkScopes, function(req, res) {
-// 	res.json({
-// message: 'Hello from a private endpoint! You need to be authenticated and have a scope of read:messages to see this.'
-// 	});
-// });
-
-
 // Defining Base Path for User Routes
 
 app.use("/api/user", userRoutes);
@@ -68,6 +45,17 @@ const setupDefaultData = async () => {
 	// Seed default users
 	await createDefaultUsers();
 }
+
+// custom 404
+app.use((req, res, next) => {
+  res.status(404).send("Sorry can't find that!")
+})
+
+// custom error handler
+app.use((err, req, res, next) => {
+  console.error(err.stack)
+  res.status(500).send('Something broke!')
+})
 
 connectDatabase().then(() => {
 	setupDefaultData();

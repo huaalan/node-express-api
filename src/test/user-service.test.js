@@ -9,17 +9,25 @@ const { expect } = chai;
 describe("UserService", function () {
 
 	const validUser1 = {
-		name: "John Doe",
-		email: "john.doe@example.com",
-		username: "john_doe",
-		password: "password123"
+		firstName: "John",
+		lastName: "Doe",
+		birthdate: "1985-10-20T00:00:00Z",
+		gender: "male",
+		email: "john.doe@example.com", // required
+		username: "john_doe", // required
+		password: "password123", // required
+		role: "user" // required
 	};
 
 	const validUser2 = {
-		name: "Jane Doe",
+		firstName: "Jane",
+		lastName: "Doe",
+		birthdate: "1990-05-15T00:00:00Z",
+		gender: "female",
 		email: "jane.doe@example.com",
 		username: "jane_doe",
-		password: "password456"
+		password: "password456",
+		role: "user"
 	};
 
 	beforeEach((done) => {
@@ -35,18 +43,30 @@ describe("UserService", function () {
 			const body = validUser1;
 			const result = await userService.createUser(body);
 			expect(result).to.have.property('id');
-			expect(result.name).to.equal("John Doe");
+			expect(result.username).to.equal("john_doe");
 			expect(result.email).to.equal("john.doe@example.com");
+			expect(result.password).to.not.be.null; // Password should not be returned in the response
+			expect(result.role).to.equal("user");
 		});
 
 		it("should throw an error if required fields are missing", async function () {
-			const body = { name: "John Doe" };
+			const body = { firstName: "John", lastName: "Doe" }; // Missing required fields
 			try {
 				await userService.createUser(body);
 			} catch (error) {
 				expect(error.message).to.equal('Missing required fields');
 			}
 		}); 
+
+		it("should throw an error if username or email already exists", async function () {
+			const body = validUser1;
+			await userService.createUser(body); // Create the user first
+			try {
+				await userService.createUser(body); // Try to create it again
+			} catch (error) {
+				expect(error.message).to.equal('Failed to create user. Username or email already exists.');
+			}
+		});
 
 		it("should throw an error if user creation fails", async function () {
 			const body = validUser1;
@@ -66,7 +86,7 @@ describe("UserService", function () {
 			const userId = user.id;
 			const result = await userService.getUserById(userId);
 			expect(result).to.have.property('id');
-			expect(result.name).to.equal("John Doe");
+			expect(result.username).to.equal("john_doe");
 			expect(result.email).to.equal("john.doe@example.com");
 		});
 
@@ -84,7 +104,7 @@ describe("UserService", function () {
 		it("should return a user if credentials are valid", async function () {
 			const body = validUser1;
 			await User.create(body);
-			const result = await userService.userLogin(body.username, body.password);
+			const result = await userService.loginUser(body.username, body.password);
 			expect(result).to.have.property('id');
 			expect(result.username).to.equal("john_doe");
 		});
@@ -93,7 +113,7 @@ describe("UserService", function () {
 			const username = "non_existent_user";
 			const password = "password123";
 			try {
-				await userService.userLogin(username, password);
+				await userService.loginUser(username, password);
 			} catch (error) {
 				expect(error.message).to.equal('User not found');
 			}
@@ -103,7 +123,7 @@ describe("UserService", function () {
 			const body = validUser1;
 			const user = await User.create(body);
 			try {
-				await userService.userLogin(user.username, "wrong_password");
+				await userService.loginUser(user.username, "wrong_password");
 			} catch (error) {
 				expect(error.message).to.equal('Invalid password');
 			}
@@ -135,22 +155,22 @@ describe("UserService", function () {
 			const body = validUser1;
 			const user = await User.create(body);
 			const userId = user.id;
-			const updatedData = { name: "Jane Doe", email: "john.doe@example.com"};
+			const updatedData = { firstName: "Jane", email: "john.doe@example.com"};
 			const result = await userService.updateUser(userId, updatedData);
 			expect(result).to.have.property('id');
-			expect(result.name).to.equal("Jane Doe");
+			expect(result.firstName).to.equal("Jane");
 			expect(result.email).to.equal("john.doe@example.com");
 		});
 
-		it("should throw an error if missing required fields", async function () {
+		it("should throw an error if required field is null", async function () {
 			const body = validUser1;
 			const user = await User.create(body);
 			const userId = user.id;
-			const updatedData = {name: "Jane Doe"};
+			const updatedData = {email: ""};
 			try {
 				await userService.updateUser(userId, updatedData);
 			} catch (error) {
-				expect(error.message).to.equal("Missing required fields");
+				expect(error.message).to.equal("Required field cannot be empty");
 			}
 		});
 
