@@ -58,13 +58,26 @@ describe("UserService", function () {
 			}
 		}); 
 
-		it("should throw an error if username or email already exists", async function () {
+		it("should throw an error if email already exists", async function () {
 			const body = validUser1;
 			await userService.createUser(body); // Create the user first
 			try {
-				await userService.createUser(body); // Try to create it again
+				await userService.createUser(body); // Try to create again with same email
 			} catch (error) {
-				expect(error.message).to.equal('Failed to create user. Username or email already exists.');
+				expect(error.message).to.equal("Email already in use");
+				expect(error.code).to.equal('ERR_DUPLICATE_EMAIL');
+			}
+		});
+
+		it("should throw an error if username already exists", async function () {
+			const body1 = validUser1;
+			const body2 = { ...validUser2, username: validUser1.username }; // Duplicate username
+			await userService.createUser(body1); // Create the first user
+			try {
+				await userService.createUser(body2); // Try to create second user with duplicate username
+			} catch (error) {
+				expect(error.message).to.equal("Username already exists");
+				expect(error.code).to.equal('ERR_DUPLICATE_USERNAME');
 			}
 		});
 
@@ -95,7 +108,7 @@ describe("UserService", function () {
 			try {
 				await userService.getUserById(userId);
 			} catch (error) {
-				expect(error.message).to.equal(`User with id ${userId} not found`);
+				expect(error.message).to.equal(`User not found`);
 			}
 		});
 	});
@@ -179,7 +192,55 @@ describe("UserService", function () {
 			try {
 				await userService.updateUser(userId, { name: "Jane Doe", email: "john.doe@example.com" });
 			} catch (error) {
-				expect(error.message).to.equal(`User with id ${userId} not found`);
+				expect(error.message).to.equal(`User not found`);
+			}
+		});
+	});
+
+	describe("changePassword", function () {
+		it("should change the user's password", async function () {
+			const body = validUser1;
+			const user = await User.create(body);
+			const userId = user.id;
+			const newPassword = "Newpass123";
+			const result = await userService.changePassword(userId, body.password, newPassword);
+			expect(result).to.have.property('id');
+			expect(result.username).to.equal("john_doe");
+
+			// Verify that the password has been changed
+			const updatedUser = await User.findById(userId).select("+password");
+			const isMatch = await updatedUser.comparePassword(newPassword);
+			expect(isMatch).to.be.true;
+		});
+
+		it("should throw an error if new password is empty", async function () {
+			const body = validUser1;
+			const user = await User.create(body);
+			const userId = user.id;
+			try {
+				await userService.changePassword(userId, body.password, "");
+			} catch (error) {
+				expect(error.message).to.equal("New password cannot be empty");
+			}
+		});
+		
+		it("should throw an error if user is not found", async function () {
+			const userId = "607e4b8c9d5f123456789abc";	
+			try {
+				await userService.changePassword(userId, "SomeOldPass123", "Newpass123");
+			} catch (error) {
+				expect(error.message).to.equal(`User not found`);
+			}
+		});
+
+		it("should throw an error if old password is incorrect", async function () {
+			const body = validUser1;
+			const user = await User.create(body);
+			const userId = user.id;
+			try {
+				await userService.changePassword(userId, "WrongOldPass123", "Newpass123");
+			} catch (error) {
+				expect(error.message).to.equal("Invalid password");
 			}
 		});
 	});
@@ -194,7 +255,7 @@ describe("UserService", function () {
 				await userService.getUserById(userId);
 				expect.fail("User should not exist");
 			} catch (error) {
-				expect(error.message).to.equal(`User with id ${userId} not found`);
+				expect(error.message).to.equal(`User not found`);
 			}
 		});
 
@@ -204,7 +265,7 @@ describe("UserService", function () {
 				await userService.deleteUser(userId);
 				expect.fail("User should not exist");
 			} catch (error) {
-				expect(error.message).to.equal(`User with id ${userId} not found`);
+				expect(error.message).to.equal(`User not found`);
 			}
 		});
 	});

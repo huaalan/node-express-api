@@ -40,4 +40,8 @@ const checkRole = (role) => {
   };
 }
 
-export { generateToken, verifyToken, checkRole };
+export { 
+	generateToken, 
+	verifyToken, 
+	checkRole
+};
