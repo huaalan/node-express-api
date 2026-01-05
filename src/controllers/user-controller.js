@@ -3,7 +3,7 @@ import { generateToken } from "../middleware/jwt.middleware.js";
 import { validationResult } from "express-validator";
 
 // Create a new user
-const registerUser = async (req, res) => {
+export const registerUser = async (req, res) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
 		return res.status(400).json({ errors: errors.array() });
@@ -21,9 +21,15 @@ const registerUser = async (req, res) => {
 			role,
 		});
 		const token = generateToken(user);
-		res.send({
-			user,
-			token,
+		res.cookie('authToken', token, { 
+			maxAge: 24 * 60 * 60 * 1000, 
+			httpOnly: true, 
+			secure: true, 
+			sameSite: 'Strict' 
+		})
+		.json({
+			_id: user._id,
+			username: user.username,
 			message: "User registered successfully"
 		});
 	} catch (error) {
@@ -36,7 +42,7 @@ const registerUser = async (req, res) => {
 };
 
 // User login
-const loginUser = async (req, res) => {
+export const loginUser = async (req, res) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
 		return res.status(400).json({ errors: errors.array() });
@@ -46,15 +52,41 @@ const loginUser = async (req, res) => {
 	try {
 		const user = await userService.loginUser(username, password);
 		const token = generateToken(user);
-		res.send({ user, token });
+		res.cookie('authToken', token, { 
+			maxAge: 24 * 60 * 60 * 1000, 
+			httpOnly: true, 
+			sameSite: 'Strict' 
+		})
+		.json({
+			_id: user._id,
+			username: user.username,
+			message: "Login successful" 
+		});
 	} catch (error) {
 		console.error("Error in login controller", error);
 		res.status(500).json({ message: "Internal server error" });
 	}
 };
 
+// User logout
+export const logoutUser = async (req, res) => {
+	try {
+    const authToken = req.cookies['authToken'];
+		if (!authToken) return res.sendStatus(204);
+    await userService.logoutUser(authToken);
+    res.send({ 
+			message: 'You are logged out!' 
+		});
+  } catch (err) {
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal Server Error',
+    });
+  }
+};
+
 // Get all users
-const getUsers = async (_, res) => {
+export const getUsers = async (_, res) => {
 	try {
 		const users = await userService.getUsers();
 		res.send(users);
@@ -65,7 +97,7 @@ const getUsers = async (_, res) => {
 };
 
 // Get a user by ID
-const getUserById = async (req, res) => {
+export const getUserById = async (req, res) => {
 	const { id } = req.params;
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
@@ -81,7 +113,7 @@ const getUserById = async (req, res) => {
 };
 
 // Update a user
-const updateUserById = async (req, res) => {
+export const updateUserById = async (req, res) => {
 	const { id } = req.params;
 	const { name, email, age } = req.body;
 	try {
@@ -94,7 +126,7 @@ const updateUserById = async (req, res) => {
 	}
 };
 
-const changePassword = async (req, res) => {
+export const changePassword = async (req, res) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
 		return res.status(400).json({ errors: errors.array() });
@@ -111,7 +143,7 @@ const changePassword = async (req, res) => {
 };
 
 // Delete a user
-const deleteUserById = async (req, res) => {
+export const deleteUserById = async (req, res) => {
 	const { id } = req.params;
 	try {
 		const user = await userService.deleteUser(id);
@@ -121,5 +153,3 @@ const deleteUserById = async (req, res) => {
 		res.status(500).json({ message: "Internal server error" });
 	}
 };
-
-export { registerUser, loginUser, getUsers, getUserById, updateUserById, changePassword, deleteUserById };

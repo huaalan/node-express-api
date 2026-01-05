@@ -8,6 +8,6 @@ const router = Router();
 // app.js defines the base path as /api/user-role
 
 // GET /api/user-role/list - Get all users
-router.get('/list', getUserRoles);
+router.get('/list', verifyToken, getUserRoles);
 
 export default router; // Exporting Routes Module

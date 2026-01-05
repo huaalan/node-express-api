@@ -1,5 +1,8 @@
 import dotenv from "dotenv";
 dotenv.config();
+import http from "http";
+import https from "https";
+import fs from "fs";
 import express from "express";
 import cors from "cors"; // Cross-Origin Resource Sharing Middleware
 import helmet from "helmet"; // Xss Protection
@@ -10,15 +13,19 @@ import userRoleRoutes from "./routes/user-role-route.js";
 import { rateLimit } from "express-rate-limit";
 import { createDefaultUsers } from "./util/seedUsers.js";
 import { createDefaultRoles } from "./util/seedRoles.js";
+import cookieParser from "cookie-parser";
+
+var privateKey  = fs.readFileSync('sslcert/key.pem');
+var certificate = fs.readFileSync('sslcert/cert.pem');
 
 const app = express(); // Initializing Express App
-
+app.use(cookieParser());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
 app.use(helmet());
 app.use(cors());
 app.use(morgan("combined"));
-app.disable('x-powered-by')
-
+app.disable('x-powered-by');
 
 // Rate Limiting Middleware
 const limiter = rateLimit({
@@ -30,7 +37,8 @@ const limiter = rateLimit({
 
 app.use(limiter);
 
-const PORT = parseInt(process.env.PORT);
+const HTTP_PORT = parseInt(process.env.HTTP_PORT);
+const HTTPS_PORT = parseInt(process.env.HTTPS_PORT);
 
 // Defining Base Path for User Routes
 
@@ -57,9 +65,17 @@ app.use((err, req, res, next) => {
   res.status(500).send('Something broke!')
 })
 
+const credentials = {key: privateKey, cert: certificate};
+
+const httpServer = http.createServer(app);
+const httpsServer = https.createServer(credentials, app);
+
 connectDatabase().then(() => {
 	setupDefaultData();
-	app.listen(PORT, ()=> {
-		console.log("App Listening on port "+PORT);
+	httpServer.listen(HTTP_PORT, ()=> {
+		console.log("Unsecure app Listening on port " + HTTP_PORT);
+	});
+	httpsServer.listen(HTTPS_PORT, ()=> {
+		console.log("Secure app Listening on port " + HTTPS_PORT);
 	});
 });

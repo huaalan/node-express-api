@@ -3,23 +3,23 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const generateToken = (user) => {
-	const payload = { user };
+	const {password, ...payload} = user // Exclude password from token payload
   const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1d' });
   return token;
 };
 
 // Validate a token
 const verifyToken = (req, res, next) => {
-	const bearer = req.header('authorization');
-	if (!bearer) return res.status(401).send({ message: 'No bearer token found' });
-
-	const token = bearer.split(' ')[1] || '';
-	
-	if (!token) return res.status(401).send({ message: 'No authentication token found' });
 	try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-    next();
+		const authToken = req.cookies.authToken;
+    jwt.verify(authToken, process.env.JWT_SECRET, async (err, decoded) => {
+			if (err) {
+				return res.status(401)
+				.json({ message: "This session has expired. Please login" });
+			}
+			req.user = decoded;
+			next();
+		});
   } catch (error) {
     res.status(403).send({ message: 'Invalid authentication token' });
   }
