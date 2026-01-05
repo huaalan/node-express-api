@@ -138,12 +138,3 @@ export async function logoutUser(req, res) {
     });
   }
 };
-
-export async function refreshToken(req, res) {
-	// Get userId from the refreshTokenValidation middleware
-	// Get the refresh token from cookies
-	// Check if the refresh token has been revoked
-	// Check if the refresh token in the database matches the one from the client
-	// Generate a new access token
-	// Send the new access token in the response
-};
