@@ -1,14 +1,14 @@
 import { check } from "express-validator";
 
 const validateRequiredUsername = [
-	check('username').isLength({ min: process.env.USER_MIN_LENGTH })
-	.withMessage(`Username must be at least ${process.env.USER_MIN_LENGTH} characters long`)
+	check('username').isLength({ min: process.env.USERNAME_MIN_LENGTH })
+	.withMessage(`Username must be at least ${process.env.USERNAME_MIN_LENGTH} characters long`)
 	.trim(),
 ];
 
 const validateOptionalUsername = [
-	check('username').optional().isLength({ min: process.env.USER_MIN_LENGTH })
-	.withMessage(`Username must be at least ${process.env.USER_MIN_LENGTH} characters long`)
+	check('username').optional().isLength({ min: process.env.USERNAME_MIN_LENGTH })
+	.withMessage(`Username must be at least ${process.env.USERNAME_MIN_LENGTH} characters long`)
 	.trim(),
 ];
 

@@ -1,7 +1,7 @@
 import * as userRoleService from "../services/user-role-service.js";
 
 // Create a new user role
-export const createUserRole = async (req, res) => {
+export async function createUserRole(req, res) {
 	const { roleName, description } = req.body;
 	try {
 		const userRole = await userRoleService.createUserRole({
@@ -16,7 +16,7 @@ export const createUserRole = async (req, res) => {
 };
 
 // Get all user roles
-export const getUserRoles = async (_, res) => {
+export async function getUserRoles(_, res) {
 	try {
 		const userRoles = await userRoleService.getUserRoles();
 		res.send(userRoles);
@@ -26,7 +26,7 @@ export const getUserRoles = async (_, res) => {
 	}
 };
 
-export const getUserRoleByName = async (req, res) => {
+export async function getUserRoleByName(req, res) {
 	const { roleName } = req.params;
 	try {
 		const userRole = await userRoleService.getUserRoleByName(roleName);
@@ -37,7 +37,7 @@ export const getUserRoleByName = async (req, res) => {
 	}
 };
 
-export const updateUserRoleByName = async (req, res) => {
+export async function updateUserRoleByName(req, res) {
 	const { roleName } = req.params;
 	const { description } = req.body;
 	try {
@@ -49,7 +49,7 @@ export const updateUserRoleByName = async (req, res) => {
 	}
 };
 
-export const deleteUserRole = async (req, res) => {
+export async function deleteUserRole(req, res) {
 	const { roleName } = req.params;
 	try {
 		const userRole = await userRoleService.deleteUserRole(roleName);

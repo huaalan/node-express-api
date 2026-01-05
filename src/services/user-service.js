@@ -1,5 +1,4 @@
 import { User } from "../database/user-model.js"; // Import the User model
-import { Blacklist } from "../database/blacklist-model.js";
 
 // Create a new user
 export async function createUser(body) {
@@ -54,18 +53,8 @@ export async function loginUser(username, password) {
 	if (!user) throw new Error("User not found");
 	const isMatch = await user.comparePassword(password);
 	if (!isMatch) throw new Error("Invalid password");
+	await user.save();
 	return user;
-}
-
-export async function logoutUser(token) {
-	const isBlacklisted = await Blacklist.findOne({token: token});
-	if (!isBlacklisted) {
-		const newBlacklist = new Blacklist({
-      token: accessToken,
-    });
-    await newBlacklist.save();
-	}
-	return;
 }
 
 // Get all users

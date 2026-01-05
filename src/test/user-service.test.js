@@ -3,6 +3,7 @@ import * as chai from "chai";
 import * as sinon from "sinon";
 import * as userService from "../services/user-service.js"; // Import the user service
 import { User } from "../database/user-model.js"; // Import the user model
+import jwt from "jsonwebtoken";
 
 const { expect } = chai;
 
